@@ -1,3 +1,21 @@
+openresty-openssl3-asan (3.5.7-1~[% distro %]1) [% distro %]; urgency=high
+
+  * upgraded OpenResty to 3.5.7.
+
+ -- OpenResty Admin <admin@openresty.com>  Wed, 10 Jun 2026 08:49:46 +0800
+
+openresty-openssl3-asan (3.5.6-1~[% distro %]1) [% distro %]; urgency=high
+
+  * upgraded OpenResty to 3.5.6.
+
+ -- OpenResty Admin <admin@openresty.com>  Wed, 8 Apr 2026 20:34:38 +0800
+
+openresty-openssl3-asan (3.5.5-1~[% distro %]1) [% distro %]; urgency=high
+
+  * upgraded OpenResty to 3.5.5.
+
+ -- OpenResty Admin <admin@openresty.com>  Fri, 27 Feb 2026 22:34:48 +0800
+
 openresty-openssl3-asan (3.5.4-1~[% distro %]1) [% distro %]; urgency=high
 
   * upgraded OpenResty to 3.5.4.

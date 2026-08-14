@@ -1,5 +1,5 @@
 Name:           openresty-valgrind
-Version:        1.27.1.2
+Version:        1.31.1.1
 Release:        1%{?dist}
 Summary:        The Valgrind debug version of OpenResty
 
@@ -16,14 +16,15 @@ Source0:        https://openresty.org/download/openresty-%{version}.tar.gz
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 BuildRequires:  gcc, make, perl, valgrind-devel, systemtap-sdt-devel
-Requires:       valgrind
-
 BuildRequires:  ccache, perl-File-Temp
 BuildRequires:  openresty-zlib-devel >= 1.2.12-1
-BuildRequires:  openresty-openssl3-debug-devel >= 3.5.4-1
+BuildRequires:  openresty-openssl3-debug-devel >= 3.5.7-1
 BuildRequires:  openresty-pcre2-devel >= 10.44-1
+BuildRequires:  kernel-headers
+
+Requires:       valgrind
 Requires:       openresty-zlib >= 1.2.12-1
-Requires:       openresty-openssl3-debug >= 3.5.4-1
+Requires:       openresty-openssl3-debug >= 3.5.7-1
 Requires:       openresty-pcre2 >= 10.44-1
 
 AutoReqProv:        no
@@ -170,6 +171,20 @@ rm -rf %{buildroot}
 
 
 %changelog
+* Thu Jun 4 2026 Yichun Zhang (agentzh) 1.31.1.1-1
+- upgraded openresty to 1.31.1.1.
+* Tue May 26 2026 Yichun Zhang (agentzh) 1.29.2.5-1
+- upgraded openresty to 1.29.2.5.
+* Fri May 15 2026 Yichun Zhang (agentzh) 1.29.2.4-1
+- upgraded openresty to 1.29.2.4.
+* Wed Mar 25 2026 Yichun Zhang (agentzh) 1.29.2.3-1
+- upgraded openresty to 1.29.2.3.
+* Thu Mar 19 2026 Yichun Zhang (agentzh) 1.29.2.2-1
+- upgraded openresty to 1.29.2.2.
+* Fri Feb 27 2026 Yichun Zhang (agentzh) 1.29.2.1-1
+- upgraded openresty to 1.29.2.1.
+* Thu Jan 22 2026 Yichun Zhang (agentzh) 1.29.4.3-1
+- upgraded openresty to 1.29.4.3.
 * Mon Mar 31 2025 Yichun Zhang (agentzh) 1.27.1.2-1
 - upgraded openresty to 1.27.1.2.
 * Mon Aug 19 2024 Yichun Zhang (agentzh) 1.27.1.1-1

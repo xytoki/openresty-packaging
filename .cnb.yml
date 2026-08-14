@@ -1,0 +1,108 @@
+# ── 公共构建步骤锚点 ─────────────────────────────
+.stage-prepare-env: &stage-prepare-env
+  name: prepare-environment
+  script: |
+    apt-get update
+    apt-get -y install sudo lsb-release git ca-certificates curl wget gnupg
+    sudo apt-get -y install libtemplate-perl systemtap-sdt-dev perl libxslt-dev libxslt1.1 make build-essential dh-make bzr-builddeb rename
+    wget -O - https://openresty.org/package/pubkey.gpg | sudo apt-key add -
+    echo "deb http://openresty.org/package/ubuntu jammy main" | sudo tee /etc/apt/sources.list.d/openresty.list
+    sudo apt-get update
+
+.stage-patch-modules: &stage-patch-modules
+  name: patch-modules
+  script: |
+    sed -i 's/--with-http_gunzip_module/--with-http_v3_module --with-stream_realip_module --with-http_xslt_module --with-http_gunzip_module --add-module=$(CURDIR)\/..\/..\/ngx-fancyindex --add-module=$(CURDIR)\/..\/..\/nginx-dav-ext-module --add-module=$(CURDIR)\/..\/..\/ngx_brotli/g' ./deb/openresty/debian/rules
+
+.stage-patch-debuild: &stage-patch-debuild
+  name: patch-debuild
+  script: |
+    sed -i 's/OPTS=/OPTS= -uc -us /g' ./deb/Makefile
+    sed -i 's/Recommends: openresty-resty, openresty-opm/Recommends: /g' ./deb/openresty/debian/control
+    sed -i 's/Suggests: openresty-restydoc/Suggests: /g' ./deb/openresty/debian/control
+    sed -i 's/Package: openresty$/Package: openresty-xy-openssl/g' ./deb/openresty/debian/control
+    sed -i 's/, openresty$/, openresty-xy-openssl/g' ./deb/openresty/debian/control
+    sed -i 's/OpenResty Admin <admin@openresty.com>/xiaoyu <xiaoyu@xyget.cn>/g' ./deb/openresty/debian/control
+    echo "/usr/local/openresty/nginx/sbin/nginx       /usr/sbin/nginx" >> ./deb/openresty/debian/openresty.links
+    mv ./deb/openresty/debian/openresty.conffiles ./deb/openresty/debian/openresty-xy-openssl.conffiles
+    mv ./deb/openresty/debian/openresty.install ./deb/openresty/debian/openresty-xy-openssl.install
+    mv ./deb/openresty/debian/openresty.links ./deb/openresty/debian/openresty-xy-openssl.links
+    mv ./deb/openresty/debian/openresty.service ./deb/openresty/debian/openresty-xy-openssl.nginx.service
+    rm ./deb/openresty/debian/openresty.init
+    echo 'override_dh_systemd_enable:' >> ./deb/openresty/debian/rules
+    echo '	dh_systemd_enable --name=nginx' >> ./deb/openresty/debian/rules
+    echo 'override_dh_systemd_start:' >> ./deb/openresty/debian/rules
+    echo '	dh_systemd_start --name=nginx' >> ./deb/openresty/debian/rules
+    cat ./deb/openresty/debian/openresty-resty.install >> ./deb/openresty/debian/openresty-xy-openssl.install
+    cat ./deb/openresty/debian/openresty-resty.links >> ./deb/openresty/debian/openresty-xy-openssl.links
+    cat ./deb/openresty/debian/openresty-opm.install >> ./deb/openresty/debian/openresty-xy-openssl.install
+    cat ./deb/openresty/debian/openresty-opm.links >> ./deb/openresty/debian/openresty-xy-openssl.links
+
+.stage-get-brotli: &stage-get-brotli
+  name: get-ngx-brotli
+  script: |
+    git clone http://github.com/google/ngx_brotli.git
+    cd ngx_brotli
+    git reset --hard 6e975bcb015f62e1f303054897783355e2a877dc
+    git submodule update --init --recursive
+
+.stage-get-dav-ext: &stage-get-dav-ext
+  name: get-ngx-dav-ext
+  script: |
+    git clone https://github.com/arut/nginx-dav-ext-module.git
+
+.stage-get-fancyindex: &stage-get-fancyindex
+  name: get-ngx-fancyindex
+  script: |
+    git clone https://github.com/aperezdc/ngx-fancyindex.git
+
+.stage-make-openresty: &stage-make-openresty
+  name: make-openresty
+  script: |
+    cd deb && make openresty-build
+
+.stage-push-to-dist: &stage-push-to-dist
+  name: push-to-dist
+  script: |
+    git clone -b dist https://cnb:${CNB_TOKEN}@${CNB_WEB_HOST}/${CNB_REPO_SLUG}.git dist
+    cp -rn deb/openresty-xy*.deb dist/
+    cd dist
+    git config user.name "cnb-bot"
+    git config user.email "cnb-bot@cnb.cool"
+    git add .
+    git diff-index --quiet HEAD || git commit -m "generated"
+    git push
+
+# ── 公共 Pipeline 配置 ────────────────────────────
+.pipeline-base: &pipeline-base
+  docker:
+    image: ubuntu:22.04
+  runner:
+    cpus: 16
+
+# ── 分支触发配置 ─────────────────────────────────
+master:
+  push:
+    - <<: *pipeline-base
+      name: build-deb-openssl
+      stages:
+        - *stage-prepare-env
+        - *stage-patch-modules
+        - *stage-patch-debuild
+        - *stage-get-brotli
+        - *stage-get-dav-ext
+        - *stage-get-fancyindex
+        - *stage-make-openresty
+        - *stage-push-to-dist
+
+  pull_request:
+    - <<: *pipeline-base
+      name: build-deb-openssl-pr
+      stages:
+        - *stage-prepare-env
+        - *stage-patch-modules
+        - *stage-patch-debuild
+        - *stage-get-brotli
+        - *stage-get-dav-ext
+        - *stage-get-fancyindex
+        - *stage-make-openresty

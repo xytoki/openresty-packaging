@@ -1,5 +1,5 @@
 Name:           openresty
-Version:        1.31.1.1
+Version:        1.31.9.1
 Release:        1%{?dist}
 Summary:        OpenResty, scalable web platform by extending NGINX with Lua
 
@@ -24,11 +24,11 @@ BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:  perl-File-Temp
 BuildRequires:  ccache, gcc, make, perl, systemtap-sdt-devel
 BuildRequires:  openresty-zlib-devel >= 1.3.2
-BuildRequires:  openresty-openssl3-devel >= 3.5.7-1
+BuildRequires:  openresty-openssl3-devel >= 3.5.9-1
 BuildRequires:  openresty-pcre2-devel >= 10.47
 BuildRequires:  kernel-headers
 Requires:       openresty-zlib >= 1.3.2
-Requires:       openresty-openssl3 >= 3.5.7-1
+Requires:       openresty-openssl3 >= 3.5.9-1
 Requires:       openresty-pcre2 >= 10.47
 
 
@@ -355,6 +355,12 @@ fi
 
 
 %changelog
+* Mon Nov 23 2026 Yichun Zhang (agentzh) 1.31.9.1-1
+- upgraded openresty to 1.31.9.1.
+* Mon Oct 26 2026 Yichun Zhang (agentzh) 1.31.8.1-1
+- upgraded openresty to 1.31.8.1.
+* Mon Aug 31 2026 Yichun Zhang (agentzh) 1.31.4.1-1
+- upgraded openresty to 1.31.4.1.
 * Thu Jun 4 2026 Yichun Zhang (agentzh) 1.31.1.1-1
 - upgraded openresty to 1.31.1.1.
 * Tue May 26 2026 Yichun Zhang (agentzh) 1.29.2.5-1

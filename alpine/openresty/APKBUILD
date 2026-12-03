@@ -1,7 +1,7 @@
 # Contributor: Yichun Zhang <admin@openresty.com>
 # Maintainer: Yichun Zhang <admin@openresty.com>
 pkgname="openresty"
-pkgver="1.31.1.1"
+pkgver="1.31.9.1"
 pkgrel=0
 pkgdesc="OpenResty, scalable web platform by extending NGINX with Lua"
 url="https://openresty.org/"
@@ -172,7 +172,7 @@ static() {
 }
 
 sha512sums="
-ad1a40e1c5d0669266db8aa8bb5aeff2acf6bf47043f7f9650b74bbab88deffbdae639c720a5878e2135aba5389a62ebd9747f09d90fb2dd399b5a4c9e1eb5f5  openresty-1.31.1.1.tar.gz
+5c97b3dae28f18518ca8d3f4657dca88c1aaa1b5141bb343a5fd3ef5c776d42d95ced616d8e3ec9cfe2f8dddcda8d429bf0aac9229aba8909686839d6853de2e  openresty-1.31.9.1.tar.gz
 6ab0871d440224d7dae5f3ff9f269e0fcc612bd61498d602bde8ecd8e3165fba15151f3d594f2623ec9d844bab260155b46eac7e6a1c92687b8ddb6c09cbdfdf  openresty.initd
 20dd7897b9b183d194e11118385a3f0e35b1ed949ee45535b72b739457c32eaf596f769d91863cefb085920874f7eddb22eb25bf153cfd22aa416f29d32094c4  openresty.confd
 "

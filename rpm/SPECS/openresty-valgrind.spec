@@ -1,5 +1,5 @@
 Name:           openresty-valgrind
-Version:        1.31.1.1
+Version:        1.31.9.1
 Release:        1%{?dist}
 Summary:        The Valgrind debug version of OpenResty
 
@@ -18,13 +18,13 @@ BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires:  gcc, make, perl, valgrind-devel, systemtap-sdt-devel
 BuildRequires:  ccache, perl-File-Temp
 BuildRequires:  openresty-zlib-devel >= 1.2.12-1
-BuildRequires:  openresty-openssl3-debug-devel >= 3.5.7-1
+BuildRequires:  openresty-openssl3-debug-devel >= 3.5.9-1
 BuildRequires:  openresty-pcre2-devel >= 10.44-1
 BuildRequires:  kernel-headers
 
 Requires:       valgrind
 Requires:       openresty-zlib >= 1.2.12-1
-Requires:       openresty-openssl3-debug >= 3.5.7-1
+Requires:       openresty-openssl3-debug >= 3.5.9-1
 Requires:       openresty-pcre2 >= 10.44-1
 
 AutoReqProv:        no
@@ -171,6 +171,12 @@ rm -rf %{buildroot}
 
 
 %changelog
+* Mon Nov 23 2026 Yichun Zhang (agentzh) 1.31.9.1-1
+- upgraded openresty to 1.31.9.1.
+* Mon Oct 26 2026 Yichun Zhang (agentzh) 1.31.8.1-1
+- upgraded openresty to 1.31.8.1.
+* Mon Aug 31 2026 Yichun Zhang (agentzh) 1.31.4.1-1
+- upgraded openresty to 1.31.4.1.
 * Thu Jun 4 2026 Yichun Zhang (agentzh) 1.31.1.1-1
 - upgraded openresty to 1.31.1.1.
 * Tue May 26 2026 Yichun Zhang (agentzh) 1.29.2.5-1

@@ -1,3 +1,21 @@
+openresty-debug (1.31.9.1-1~[% distro %]1) [% distro %]; urgency=high
+
+  * upgraded OpenResty to 1.31.9.1.
+
+ -- OpenResty Admin <admin@openresty.com>  Mon, 23 Nov 2026 19:58:03 +0800
+
+openresty-debug (1.31.8.1-1~[% distro %]1) [% distro %]; urgency=high
+
+  * upgraded OpenResty to 1.31.8.1.
+
+ -- OpenResty Admin <admin@openresty.com>  Mon, 26 Oct 2026 16:51:16 +0800
+
+openresty-debug (1.31.4.1-1~[% distro %]1) [% distro %]; urgency=high
+
+  * upgraded OpenResty to 1.31.4.1.
+
+ -- OpenResty Admin <admin@openresty.com>  Mon, 31 Aug 2026 11:39:28 +0800
+
 openresty-debug (1.31.1.1-1~[% distro %]1) [% distro %]; urgency=high
 
   * upgraded OpenResty to 1.31.1.1.

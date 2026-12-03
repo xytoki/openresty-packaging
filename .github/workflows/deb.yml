@@ -9,29 +9,21 @@ on:
 jobs:
   build:
   
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-22.04
 
     steps:
     - uses: actions/checkout@v2
     
-    - name: Install rust
-      uses: ATiltedTree/setup-rust@v1
-      with:
-        rust-version: stable
-    - run: |
-        sudo ln -s ~/.cargo/bin/cargo /bin/cargo
-        sudo ln -s ~/.cargo/bin/rustc /bin/rustc
-        sudo ln -s ~/.cargo/bin/rustup /bin/rustup
-    
     - name: Prepare Environment
       run: |
-        sudo apt-get -y install libtemplate-perl systemtap-sdt-dev perl gnupg cmake golang libxslt-dev libxslt1.1 wget ca-certificates curl make build-essential dh-make bzr-builddeb rename
+        sudo apt-get update
+        sudo apt-get -y install libtemplate-perl systemtap-sdt-dev perl gnupg libxslt-dev libxslt1.1 wget ca-certificates curl make build-essential dh-make bzr-builddeb rename
         wget -O - https://openresty.org/package/pubkey.gpg | sudo apt-key add -
         echo "deb http://openresty.org/package/ubuntu $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/openresty.list
         sudo apt-get update
     
     - name: Patch modules
-      run: sed -i 's/--with-http_gunzip_module/--with-stream_realip_module --with-http_xslt_module --with-http_v2_hpack_enc --with-http_v3_module --with-http_gunzip_module --with-quiche=$(CURDIR)\/..\/..\/quiche --with-openssl=$(CURDIR)\/..\/..\/quiche\/quiche\/deps\/boringssl --add-module=$(CURDIR)\/..\/..\/ngx-fancyindex --add-module=$(CURDIR)\/..\/..\/nginx-dav-ext-module --add-module=$(CURDIR)\/..\/..\/ngx_brotli/g' ./deb/openresty/debian/rules
+      run: sed -i 's/--with-http_gunzip_module/--with-http_v3_module --with-stream_realip_module --with-http_xslt_module --with-http_gunzip_module --add-module=$(CURDIR)\/..\/..\/ngx-fancyindex --add-module=$(CURDIR)\/..\/..\/nginx-dav-ext-module --add-module=$(CURDIR)\/..\/..\/ngx_brotli/g' ./deb/openresty/debian/rules
     
     - name: Patch debuild
       run: |
@@ -56,16 +48,6 @@ jobs:
         cat ./deb/openresty/debian/openresty-opm.install >> ./deb/openresty/debian/openresty-xy.install
         cat ./deb/openresty/debian/openresty-opm.links >> ./deb/openresty/debian/openresty-xy.links
     
-    
-    - name: Get quiche
-      run: |
-        git clone --recursive https://github.com/cloudflare/quiche
-        wget https://raw.githubusercontent.com/kn007/patch/master/nginx_with_quic.patch
-        sed -i 's/.\/configure/patch -d .\/bundle\/nginx\-1\* -p01 < $(CURDIR)\/..\/..\/nginx_with_quic.patch \&\& patch -d .\/bundle\/nginx\-1\* -p01 < $(CURDIR)\/..\/..\/patches\/quiche-epoll.patch  \&\& .\/configure/g' ./deb/openresty/debian/rules
-        sed -i 's/\:\/usr\/local\/openresty\/openssl111\/lib//g' ./deb/openresty/debian/rules
-        sed -i 's/\-L\/usr\/local\/openresty\/openssl111\/lib//g' ./deb/openresty/debian/rules
-        sed -i 's/\-I\/usr\/local\/openresty\/openssl111\/include//g' ./deb/openresty/debian/rules
-    
     - name: Get ngx-brotli
       run: |
         git clone http://github.com/google/ngx_brotli.git
@@ -80,7 +62,8 @@ jobs:
     - name: Get ngx-fancyindex
       run: |
         git clone https://github.com/aperezdc/ngx-fancyindex.git
-      
+        
+
     - name: Make openresty
       run: cd deb && make openresty-build
       
@@ -92,6 +75,7 @@ jobs:
           
     - name: Move new debs to dist and commit
       run: |
+        rm -f dist/openresty-xy_*.deb
         cp -rn deb/openresty-xy*.deb dist/
         cd dist
         git config user.name github-actions

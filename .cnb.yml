@@ -20,23 +20,23 @@
     sed -i 's/OPTS=/OPTS= -uc -us /g' ./deb/Makefile
     sed -i 's/Recommends: openresty-resty, openresty-opm/Recommends: /g' ./deb/openresty/debian/control
     sed -i 's/Suggests: openresty-restydoc/Suggests: /g' ./deb/openresty/debian/control
-    sed -i 's/Package: openresty$/Package: openresty-xy-openssl/g' ./deb/openresty/debian/control
-    sed -i 's/, openresty$/, openresty-xy-openssl/g' ./deb/openresty/debian/control
+    sed -i 's/Package: openresty$/Package: openresty-xy/g' ./deb/openresty/debian/control
+    sed -i 's/, openresty$/, openresty-xy/g' ./deb/openresty/debian/control
     sed -i 's/OpenResty Admin <admin@openresty.com>/xiaoyu <xiaoyu@xyget.cn>/g' ./deb/openresty/debian/control
     echo "/usr/local/openresty/nginx/sbin/nginx       /usr/sbin/nginx" >> ./deb/openresty/debian/openresty.links
-    mv ./deb/openresty/debian/openresty.conffiles ./deb/openresty/debian/openresty-xy-openssl.conffiles
-    mv ./deb/openresty/debian/openresty.install ./deb/openresty/debian/openresty-xy-openssl.install
-    mv ./deb/openresty/debian/openresty.links ./deb/openresty/debian/openresty-xy-openssl.links
-    mv ./deb/openresty/debian/openresty.service ./deb/openresty/debian/openresty-xy-openssl.nginx.service
+    mv ./deb/openresty/debian/openresty.conffiles ./deb/openresty/debian/openresty-xy.conffiles
+    mv ./deb/openresty/debian/openresty.install ./deb/openresty/debian/openresty-xy.install
+    mv ./deb/openresty/debian/openresty.links ./deb/openresty/debian/openresty-xy.links
+    mv ./deb/openresty/debian/openresty.service ./deb/openresty/debian/openresty-xy.nginx.service
     rm ./deb/openresty/debian/openresty.init
     echo 'override_dh_systemd_enable:' >> ./deb/openresty/debian/rules
     echo '	dh_systemd_enable --name=nginx' >> ./deb/openresty/debian/rules
     echo 'override_dh_systemd_start:' >> ./deb/openresty/debian/rules
     echo '	dh_systemd_start --name=nginx' >> ./deb/openresty/debian/rules
-    cat ./deb/openresty/debian/openresty-resty.install >> ./deb/openresty/debian/openresty-xy-openssl.install
-    cat ./deb/openresty/debian/openresty-resty.links >> ./deb/openresty/debian/openresty-xy-openssl.links
-    cat ./deb/openresty/debian/openresty-opm.install >> ./deb/openresty/debian/openresty-xy-openssl.install
-    cat ./deb/openresty/debian/openresty-opm.links >> ./deb/openresty/debian/openresty-xy-openssl.links
+    cat ./deb/openresty/debian/openresty-resty.install >> ./deb/openresty/debian/openresty-xy.install
+    cat ./deb/openresty/debian/openresty-resty.links >> ./deb/openresty/debian/openresty-xy.links
+    cat ./deb/openresty/debian/openresty-opm.install >> ./deb/openresty/debian/openresty-xy.install
+    cat ./deb/openresty/debian/openresty-opm.links >> ./deb/openresty/debian/openresty-xy.links
 
 .stage-get-brotli: &stage-get-brotli
   name: get-ngx-brotli
@@ -65,6 +65,7 @@
   name: push-to-dist
   script: |
     git clone -b dist https://cnb:${CNB_TOKEN}@${CNB_WEB_HOST}/${CNB_REPO_SLUG}.git dist
+    rm -f dist/openresty-xy_*.deb
     cp -rn deb/openresty-xy*.deb dist/
     cd dist
     git config user.name "cnb-bot"
@@ -84,7 +85,7 @@
 master:
   push:
     - <<: *pipeline-base
-      name: build-deb-openssl
+      name: build-deb
       stages:
         - *stage-prepare-env
         - *stage-patch-modules
@@ -97,7 +98,7 @@ master:
 
   pull_request:
     - <<: *pipeline-base
-      name: build-deb-openssl-pr
+      name: build-deb-pr
       stages:
         - *stage-prepare-env
         - *stage-patch-modules
